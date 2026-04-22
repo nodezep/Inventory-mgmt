@@ -32,16 +32,29 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(true)
 
   return (
-    <div className="flex h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div className="flex h-screen bg-zinc-50 dark:bg-zinc-950 overflow-hidden">
+      {/* Mobile Sidebar Overlay */}
+      {!isSidebarOpen && (
+        <div 
+          className="fixed inset-0 z-40 bg-zinc-950/50 backdrop-blur-sm lg:hidden transition-opacity"
+          onClick={() => setIsSidebarOpen(true)}
+        />
+      )}
+      
       {/* Sidebar */}
       <aside className={cn(
-        "fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 transition-transform duration-300 ease-in-out lg:static lg:translate-x-0",
-        !isSidebarOpen && "-translate-x-full lg:hidden"
+        "fixed inset-y-0 left-0 z-50 w-72 bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shadow-2xl lg:shadow-none",
+        isSidebarOpen && "-translate-x-full lg:translate-x-0"
       )}>
         <div className="flex flex-col h-full">
-          <div className="flex items-center h-16 px-6 border-b border-zinc-200 dark:border-zinc-800">
-            <Package className="w-6 h-6 mr-3 text-zinc-900 dark:text-zinc-100" />
-            <span className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">StoreFlow</span>
+          <div className="flex items-center justify-between h-16 px-6 border-b border-zinc-200 dark:border-zinc-800">
+            <div className="flex items-center">
+              <Package className="w-6 h-6 mr-3 text-zinc-900 dark:text-zinc-100" />
+              <span className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">StoreFlow</span>
+            </div>
+            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setIsSidebarOpen(true)}>
+              <X className="w-5 h-5" />
+            </Button>
           </div>
           
           <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
@@ -51,10 +64,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <Link
                   key={item.name}
                   href={item.href}
+                  onClick={() => {
+                    // Auto-close sidebar on mobile after navigation
+                    if (window.innerWidth < 1024) setIsSidebarOpen(true)
+                  }}
                   className={cn(
-                    "flex items-center px-4 py-2.5 text-sm font-medium rounded-lg transition-colors group",
+                    "flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all group",
                     isActive 
-                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" 
+                      ? "bg-zinc-900 text-white shadow-lg shadow-zinc-900/20 dark:bg-zinc-100 dark:text-zinc-900 dark:shadow-none" 
                       : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
                   )}
                 >
